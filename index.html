@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>THE SCRIPT FIELD — ARBITER Script Discovery</title>
+<meta name="description" content="A deterministic script discovery instrument. Search scripts by cultural feeling instead of genre tags or paid coverage." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3edde;
+  --paper-deep:#e9e1cc;
+  --card:#f9f4e8;
+  --ink:#1c1710;
+  --ink-soft:rgba(28,23,16,.62);
+  --ink-ghost:rgba(28,23,16,.38);
+  --hair:rgba(28,23,16,.18);
+  --hair-soft:rgba(28,23,16,.1);
+  --red:#c23a1f;
+  --red-deep:#a52e16;
+  --red-soft:rgba(194,58,31,.12);
+  --mono:"Courier Prime","Courier New",Courier,monospace;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --shadow:0 1px 2px rgba(28,23,16,.08),0 10px 30px -12px rgba(28,23,16,.22);
+  --shadow-lift:0 2px 4px rgba(28,23,16,.1),0 22px 48px -16px rgba(28,23,16,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:15px;line-height:1.5}
+body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:var(--red);color:var(--card)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+
+/* paper grain */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.app{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:baseline;justify-content:space-between;gap:18px;
+padding:14px clamp(16px,4vw,56px);border-bottom:1px solid var(--hair);background:rgba(243,237,222,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:baseline;gap:14px;min-width:0}
+.brand-mark{font-family:var(--serif);font-size:clamp(20px,3vw,30px);letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.brand-mark i{font-style:italic;color:var(--red)}
+.brand-sub{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:var(--ink-soft);white-space:nowrap}
+.status{display:flex;align-items:center;gap:9px;font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-soft)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);gap:clamp(26px,4.5vw,64px);
+padding:clamp(38px,6vw,84px) clamp(16px,4vw,56px) clamp(26px,4vw,44px);align-items:start}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.26em;color:var(--red);margin-bottom:22px}
+.kicker::before{content:'* ';font-weight:700}
+h1{margin:0 0 26px;font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,96px);line-height:.94;letter-spacing:-.015em}
+h1 em{font-style:italic}
+.grease{position:relative;font-style:italic;white-space:nowrap}
+.grease::after{content:'';position:absolute;left:-1.5%;right:-2%;bottom:.04em;height:.13em;background:var(--red);opacity:.85;transform:rotate(-1.4deg);border-radius:40%/100%;mix-blend-mode:multiply;pointer-events:none}
+
+/* screenplay-formatted thesis block */
+.page-block{max-width:60ch;border-top:1px solid var(--hair);padding-top:22px;font-size:14.5px;line-height:1.62;color:var(--ink)}
+.slug{font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
+.action{margin:0 0 14px;color:var(--ink);max-width:56ch}
+.action strong{font-weight:700}
+.dialogue{margin:0 0 14px;padding-left:clamp(24px,8%,72px)}
+.character{font-weight:700;text-transform:uppercase;padding-left:clamp(48px,16%,120px);margin:0 0 2px}
+.paren{color:var(--ink-soft);padding-left:clamp(36px,12%,96px);margin:0 0 2px}
+.dialogue p{margin:0;max-width:38ch}
+
+/* reader's notes */
+.notes{margin-top:30px;display:grid;gap:12px;max-width:60ch}
+.note{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:baseline}
+.note-mark{color:var(--red);font-weight:700;font-size:16px;line-height:1}
+.note b{font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+.note span{display:block;color:var(--ink-soft);font-size:13px;line-height:1.5;margin-top:3px}
+
+/* ---------- instrument: manila folder ---------- */
+.instrument{position:relative;padding-top:38px}
+.tabs{position:absolute;top:0;left:14px;right:14px;display:flex;gap:5px;flex-wrap:wrap;z-index:2}
+.mode{border:1px solid var(--hair);border-bottom:0;background:var(--paper-deep);color:var(--ink-soft);
+padding:10px 13px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.16em;border-radius:6px 6px 0 0;position:relative;top:2px;transition:background .15s,color .15s}
+.mode:hover{color:var(--ink)}
+.mode.active{background:var(--card);color:var(--ink);font-weight:700;top:1px;box-shadow:0 -4px 10px -6px rgba(28,23,16,.2)}
+.mode.active::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--card)}
+.folder{position:relative;border:1px solid var(--hair);background:var(--card);box-shadow:var(--shadow);padding:clamp(18px,2.6vw,28px)}
+.folder-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.folder-title{font-size:11px;text-transform:uppercase;letter-spacing:.24em;color:var(--ink-soft)}
+.folder-no{font-size:10px;letter-spacing:.14em;color:var(--ink-ghost);text-transform:uppercase}
+label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-soft);margin-bottom:8px}
+textarea,input{width:100%;border:1px solid var(--hair);background:var(--paper);color:var(--ink);padding:13px 14px;border-radius:0;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:168px;line-height:1.55}
+textarea:focus,input:focus{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+::placeholder{color:var(--ink-ghost)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.primary{border:2px solid var(--red);background:var(--red);color:var(--card);padding:13px 20px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.2em;transition:transform .12s,background .15s;box-shadow:0 2px 0 var(--red-deep)}
+.primary:hover{background:var(--red-deep);border-color:var(--red-deep)}
+.primary:active{transform:translateY(2px);box-shadow:none}
+.secondary{border:1px solid var(--hair);background:transparent;color:var(--ink-soft);padding:12px 15px;font-size:11px;text-transform:uppercase;letter-spacing:.2em;transition:color .15s,border-color .15s}
+.secondary:hover{color:var(--ink);border-color:var(--ink-soft)}
+.hint{color:var(--ink-ghost);font-size:10px;text-transform:uppercase;letter-spacing:.14em;line-height:1.6}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;border-top:1px dashed var(--hair);padding-top:16px}
+.examples-label{width:100%;font-size:9px;text-transform:uppercase;letter-spacing:.22em;color:var(--ink-ghost);margin-bottom:2px}
+.example{border:0;background:transparent;color:var(--ink-soft);padding:2px 0;font-size:13px;text-align:left;line-height:1.4;max-width:100%;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+.example:hover{color:var(--red);text-decoration-color:var(--red)}
+
+/* ---------- desk ---------- */
+.main{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);gap:clamp(16px,2.5vw,26px);
+padding:0 clamp(16px,4vw,56px) clamp(44px,6vw,72px);align-items:start}
+.panel{border:1px solid var(--hair);background:var(--card);box-shadow:var(--shadow)}
+.panel-head{padding:15px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-bottom:1px solid var(--hair)}
+.panel-title{font-size:11px;text-transform:uppercase;letter-spacing:.24em;font-weight:700}
+.panel-count{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* bradded field panel */
+.field-panel{position:relative;padding-left:34px}
+.field-panel::before{content:'';position:absolute;left:0;top:0;bottom:0;width:34px;border-right:1px dashed var(--hair)}
+.brad{position:absolute;left:11px;width:12px;height:12px;border-radius:50%;background:var(--paper-deep);border:1px solid var(--hair);box-shadow:inset 0 1px 2px rgba(28,23,16,.28)}
+.brad:nth-of-type(1){top:9%}.brad:nth-of-type(2){top:49%}.brad:nth-of-type(3){top:89%}
+.add-form{display:grid;gap:12px;padding:16px 18px;border-bottom:1px solid var(--hair);background:var(--paper)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.add-form textarea{min-height:112px}
+.tiny{color:var(--ink-ghost);font-size:11px;line-height:1.55}
+.upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upload input{display:none}
+.file-label{display:inline-flex;border:1px solid var(--hair);background:var(--card);color:var(--ink-soft);padding:11px 13px;font-size:10px;text-transform:uppercase;letter-spacing:.18em;cursor:pointer;transition:color .15s,border-color .15s}
+.file-label:hover{color:var(--ink);border-color:var(--ink-soft)}
+.filter-row{padding:12px 18px;border-bottom:1px solid var(--hair);background:var(--paper)}
+.filter-row input{padding:10px 12px;font-size:12px}
+.script-sub{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-ghost)}
+a.micro{display:inline-block;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px}
+.script-list{max-height:600px;overflow:auto;overscroll-behavior:contain}
+.script-item{width:100%;display:grid;gap:5px;text-align:left;padding:14px 18px;border:0;border-bottom:1px solid var(--hair-soft);background:transparent;transition:background .12s}
+.script-item:hover{background:var(--paper)}
+.script-item:last-child{border-bottom:0}
+.script-title{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.script-title b{font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.05;letter-spacing:0}
+.badge{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-ghost);white-space:nowrap;border-bottom:1px solid var(--hair)}
+.script-logline{color:var(--ink-soft);font-size:12.5px;line-height:1.45}
+
+/* ---------- results: coverage sheet ---------- */
+.results-panel{min-height:660px;display:flex;flex-direction:column}
+.results-empty{flex:1;min-height:520px;display:grid;place-items:center;text-align:center;padding:36px}
+.results-empty b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.5vw,54px);line-height:1;letter-spacing:-.01em;margin-bottom:16px}
+.results-empty b em{font-style:italic;color:var(--red)}
+.results-empty span{display:block;max-width:46ch;margin:0 auto;color:var(--ink-soft);font-size:13.5px;line-height:1.6}
+.results-list{display:grid}
+.result-card{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr) minmax(96px,132px);gap:18px;
+padding:22px 20px;border-bottom:1px solid var(--hair);animation:rise .5s cubic-bezier(.16,1,.3,1) both}
+.result-card:last-child{border-bottom:0}
+.result-card:first-child{background:linear-gradient(90deg,var(--red-soft),transparent 62%)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rank{font-size:26px;font-weight:700;line-height:1;color:var(--ink-ghost);padding-top:6px;letter-spacing:-.04em}
+.result-card:first-child .rank{width:54px;height:54px;display:grid;place-items:center;color:var(--red);border:2px solid var(--red);border-radius:50%;transform:rotate(-5deg);padding:0}
+.stamp{position:absolute;top:14px;right:16px;transform:rotate(6deg);border:2px solid var(--red);color:var(--red);
+font-weight:700;font-size:9px;letter-spacing:.22em;text-transform:uppercase;padding:5px 8px;opacity:.85;mix-blend-mode:multiply;pointer-events:none}
+.result-main h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,46px);line-height:.98;letter-spacing:-.01em}
+.result-meta{display:flex;flex-wrap:wrap;gap:5px 14px;margin:10px 0 11px}
+.result-meta span{font-size:9.5px;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-soft);border-bottom:1px solid var(--hair);padding-bottom:2px}
+.result-logline{color:var(--ink-soft);font-size:13.5px;line-height:1.55;max-width:70ch}
+.result-actions{display:flex;gap:14px;margin-top:13px;flex-wrap:wrap}
+.micro{border:0;background:transparent;color:var(--ink-soft);font-size:10px;text-transform:uppercase;letter-spacing:.16em;padding:2px 0;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+.micro:hover{color:var(--red);text-decoration-color:var(--red)}
+.score{display:grid;align-content:start;justify-items:end;gap:7px;padding-top:6px;text-align:right}
+.score-label{color:var(--ink-ghost);text-transform:uppercase;letter-spacing:.2em;font-size:9px}
+.score-num{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.result-card:first-child .score-num{color:var(--red)}
+.bar{width:100%;height:3px;background:var(--hair-soft);overflow:hidden}
+.bar span{display:block;height:100%;width:0%;background:var(--red);transition:width .7s cubic-bezier(.16,1,.3,1)}
+
+/* ---------- detail: title page ---------- */
+.detail{position:fixed;inset:0;z-index:200;display:none;background:rgba(28,23,16,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:clamp(12px,3vw,40px)}
+.detail.active{display:grid;place-items:center}
+.detail-card{width:min(920px,100%);max-height:88svh;overflow:auto;border:1px solid var(--hair);background:var(--card);box-shadow:var(--shadow-lift)}
+.detail-head{display:flex;justify-content:space-between;align-items:start;gap:16px;padding:26px 22px 18px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--card);z-index:1}
+.detail-head-inner{min-width:0}
+.detail-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--red);margin-bottom:10px}
+.detail-head h2{margin:0;font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:.98;font-size:clamp(32px,5vw,64px)}
+.close{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--hair);background:var(--paper);color:var(--ink);font-size:22px;line-height:1;transition:border-color .15s,color .15s}
+.close:hover{border-color:var(--red);color:var(--red)}
+.detail-body{padding:20px 22px 28px;display:grid;gap:20px}
+.detail-section h4{margin:0 0 10px;font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:var(--ink-soft);border-bottom:1px solid var(--hair);padding-bottom:8px}
+.detail-section p,.detail-section pre{margin:0;color:var(--ink);line-height:1.62;font-size:14px}
+.detail-section pre{white-space:pre-wrap;font-family:var(--mono)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;z-index:300;
+background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--red);color:var(--ink);padding:12px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.16em;box-shadow:var(--shadow-lift);transition:.24s ease}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- measuring: film leader ---------- */
+.processing-mask{position:fixed;inset:0;z-index:180;display:none;background:rgba(243,237,222,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.measuring .processing-mask{display:grid;place-items:center}
+.measure-box{text-align:center;display:grid;gap:22px;justify-items:center;padding:20px}
+.leader{position:relative;width:clamp(160px,32vw,220px);aspect-ratio:1;border:2px solid var(--ink);border-radius:50%}
+.leader::before,.leader::after{content:'';position:absolute;background:var(--ink);opacity:.55}
+.leader::before{left:50%;top:-8%;bottom:-8%;width:1px}
+.leader::after{top:50%;left:-8%;right:-8%;height:1px}
+.leader-ring{position:absolute;inset:14%;border:1px solid var(--hair);border-radius:50%}
+.hand{position:absolute;left:50%;top:50%;width:46%;height:2px;background:var(--red);transform-origin:left center;animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.measure-word{font-family:var(--serif);font-style:italic;font-size:clamp(34px,6vw,58px);line-height:1;letter-spacing:-.01em}
+.measure-sub{font-size:10px;text-transform:uppercase;letter-spacing:.24em;color:var(--ink-soft)}
+
+/* ---------- footer ---------- */
+.footer{margin-top:auto;border-top:1px solid var(--hair);padding:18px clamp(16px,4vw,56px);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--ink-ghost)}
+.footer b{font-weight:700;color:var(--ink-soft)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:1060px){.hero,.main{grid-template-columns:1fr}.instrument{padding-top:40px}.script-list{max-height:380px}.results-panel{min-height:auto}}
+@media(max-width:640px){
+.topbar{flex-direction:column;align-items:flex-start;gap:6px}
+h1{font-size:clamp(40px,11vw,56px)}
+.two{grid-template-columns:1fr}
+.result-card{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:18px 14px}
+.score{grid-column:1/-1;justify-items:start;text-align:left;padding-top:2px}
+.result-card:first-child .rank{width:44px;height:44px;font-size:20px}
+.rank{font-size:20px}
+.stamp{position:static;display:inline-block;transform:rotate(-2deg);margin-top:10px;grid-column:1/-1;justify-self:start}
+.field-panel{padding-left:26px}.field-panel::before{width:26px}.brad{left:7px;width:10px;height:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">The Script <i>Field</i></div>
+    <div class="brand-sub">deterministic script discovery</div>
+  </div>
+  <div class="status"><span class="dot"></span><span id="statusText">field loaded</span></div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="kicker">not coverage · not ratings · not AI notes</div>
+    <h1>Search scripts by what they <span class="grease">feel like.</span></h1>
+
+    <div class="page-block">
+      <p class="slug">FADE IN:</p>
+      <p class="slug">INT. DEVELOPMENT OFFICE — NIGHT</p>
+      <p class="action">A stack of scripts. A producer with an appetite nobody has named yet.</p>
+      <p class="character">PRODUCER</p>
+      <p class="paren">(without looking up)</p>
+      <div class="dialogue"><p>Find me something I can option for zero dollars that still feels dangerous.</p></div>
+      <p class="action">The field is measured. <strong>ARBITER ranks real, openly licensed scripts against the mandate — same query, same field, same rank, every time.</strong></p>
+    </div>
+
+    <div class="notes">
+      <div class="note"><span class="note-mark">*</span><div><b>Deterministic</b><span>No rerolls, shuffles, or generated novelty. The same field returns the same rank.</span></div></div>
+      <div class="note"><span class="note-mark">*</span><div><b>Field search</b><span>Search by buyer appetite, cultural moment, mandate, theme, or impossible feeling.</span></div></div>
+      <div class="note"><span class="note-mark">*</span><div><b>No explanations</b><span>The hit is the explanation. This instrument ranks scripts; it does not write fake coverage.</span></div></div>
+      <div class="note"><span class="note-mark">*</span><div><b>Actually free</b><span>Every seeded script is public domain or openly licensed. Read it, screen it, build on it — today.</span></div></div>
+    </div>
+  </div>
+
+  <div class="instrument">
+    <div class="tabs" role="tablist" aria-label="Search mode">
+      <button class="mode active" data-mode="buyer" role="tab" aria-selected="true">Buyer mandate</button>
+      <button class="mode" data-mode="writer" role="tab" aria-selected="false">Writer fit</button>
+      <button class="mode" data-mode="festival" role="tab" aria-selected="false">Festival / lab</button>
+      <button class="mode" data-mode="actor" role="tab" aria-selected="false">Actor vehicle</button>
+    </div>
+    <div class="folder">
+      <div class="folder-head">
+        <div class="folder-title">Reader's mandate</div>
+        <div class="folder-no" id="folderNo">file no. 001</div>
+      </div>
+      <form id="measureForm">
+        <label for="query">Mandate / feeling / appetite</label>
+        <textarea id="query" spellcheck="true">a nightmare about a city that eats its workers</textarea>
+        <div class="actions">
+          <button class="primary" id="measureBtn" type="submit">Measure field</button>
+          <button class="secondary" id="clearBtn" type="button">Clear</button>
+          <span class="hint">same query + same scripts<br>= same rank</span>
+        </div>
+      </form>
+      <div class="examples" id="examplesWrap">
+        <div class="examples-label">Try a mandate</div>
+        <div class="examples" id="examples" style="margin:0;border:0;padding:0"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+  <section class="panel field-panel">
+    <span class="brad"></span><span class="brad"></span><span class="brad"></span>
+    <div class="panel-head">
+      <div class="panel-title">Script field</div>
+      <div class="panel-count" id="fieldCount">0 scripts</div>
+    </div>
+    <form class="add-form" id="addForm">
+      <div class="two">
+        <div><label for="scriptTitle">Title</label><input id="scriptTitle" placeholder="Working title"></div>
+        <div><label for="scriptFormat">Format</label><input id="scriptFormat" placeholder="Feature / Pilot / Short"></div>
+      </div>
+      <div>
+        <label for="scriptLogline">Logline / pitch / scene text</label>
+        <textarea id="scriptLogline" placeholder="Paste a logline, treatment, scene, pitch deck text, or full script excerpt."></textarea>
+      </div>
+      <div class="upload">
+        <label class="file-label" for="fileInput">Upload .txt / .md / .fountain</label>
+        <input id="fileInput" type="file" accept=".txt,.md,.fountain,.text" multiple>
+        <button class="secondary" type="submit">Add to field</button>
+      </div>
+      <div class="tiny">The field ships with 50+ real scripts — public domain films, open-licensed shorts, and stage plays with full text freely available. Add your own drafts to measure them against the field. Everything on the desk goes to ARBITER as a candidate.</div>
+    </form>
+    <div class="filter-row"><input id="filterInput" placeholder="Filter the field (browsing only — measurement uses everything)"></div>
+    <div class="script-list" id="scriptList"></div>
+  </section>
+
+  <section class="panel results-panel">
+    <div class="panel-head">
+      <div class="panel-title">Ranked matches</div>
+      <div class="panel-count" id="resultCount">waiting</div>
+    </div>
+    <div id="results">
+      <div class="results-empty">
+        <div>
+          <b>Type a mandate. <em>Measure the field.</em></b>
+          <span>Scripts are not bought because of genre tags. They are bought because of what they feel like, who they are for, and what moment they belong to.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span><b>An Actual General Intelligence instrument</b> · powered by ARBITER</span>
+  <span>same field · same rank · every time</span>
+</footer>
+</div>
+
+<div class="processing-mask" aria-hidden="true">
+  <div class="measure-box">
+    <div class="leader"><span class="leader-ring"></span><span class="hand"></span></div>
+    <div class="measure-word">Measuring</div>
+    <div class="measure-sub" id="measureSub">reading script field</div>
+  </div>
+</div>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true">
+  <div class="detail-card">
+    <div class="detail-head">
+      <div class="detail-head-inner">
+        <div class="detail-eyebrow">script on the desk</div>
+        <h2 id="detailTitle"></h2>
+      </div>
+      <button class="close" id="detailClose" aria-label="Close">×</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section"><h4>Provenance</h4><p id="detailProv"></p><a class="micro" id="detailLink" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px"></a></div>
+      <div class="detail-section"><h4>Logline / pitch</h4><p id="detailLogline"></p></div>
+      <div class="detail-section"><h4>Candidate text sent to field</h4><pre id="detailText"></pre></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ARBITER_URL='https://recast-reviver-outlook.ngrok-free.dev/v1/compare';
+const RETURN_COUNT=10;
+const $=s=>document.querySelector(s); const $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode='buyer';
+let queryCount=1;
+let scripts=[
+/* ---- Openly licensed (Creative Commons) ---- */
+{title:'Sintel',year:2010,writer:'Esther Wouda',format:'Animated short',tags:['Fantasy','Grief','Quest'],license:'CC-BY',source:'Blender Studio',logline:'A lone girl crosses mountains and years hunting for the dragon she raised, and finds that the search has cost her the self the dragon knew.',text:'Sintel. Animated fantasy short. A homeless girl bonds with a wounded baby dragon, loses it, and spends her life searching. Snow, caves, obsession, found family between species, and a devastating twist about time, grief, and what searching does to the searcher.'},
+{title:'Tears of Steel',year:2012,writer:'Ian Hubert',format:'Live-action short',tags:['Sci-fi','Robots','Regret'],license:'CC-BY',source:'Blender Studio',logline:'Forty years after a breakup on a bridge, scientists restage the memory to stop the robot apocalypse it started.',text:'Tears of Steel. Science fiction short set in a ruined future Amsterdam. A heartbroken engineer\u2019s rejection becomes the seed of a machine uprising, and survivors must reenact the breakup to fix the future. Regret as an engineering problem; heartbreak, memory, and machines that never forgot.'},
+{title:'Cosmos Laundromat',year:2015,writer:'Esther Wouda',format:'Animated short',tags:['Surreal','Second chances','Fable'],license:'CC-BY',source:'Blender Studio',logline:'A depressed sheep at the end of his rope is offered every other life he could possibly live by a stranger with a briefcase.',text:'Cosmos Laundromat. Surreal animated fable. A suicidal sheep on a bleak island meets a mysterious salesman offering him any life he wants. Dark comedy about despair, escape, transformation, and whether a new life fixes an old self. Windswept, strange, tender, and existential.'},
+{title:'Big Buck Bunny',year:2008,writer:'Sacha Goedegebure',format:'Animated short',tags:['Comedy','Slapstick','Revenge'],license:'CC-BY',source:'Blender Studio',logline:'A gentle giant rabbit is pushed too far by three rodent bullies and plots elaborate cartoon justice.',text:'Big Buck Bunny. Slapstick animated comedy. A sweet, enormous rabbit endures escalating cruelty from forest bullies until kindness snaps into meticulous, harmless-looking revenge. Classic cartoon physics, gentle-soul-pushed-too-far structure, comic timing, and payback as choreography.'},
+{title:'Elephants Dream',year:2006,writer:'Pepijn Zwanenberg',format:'Animated short',tags:['Surreal','Machines','Perception'],license:'CC-BY',source:'Blender Studio',logline:'Inside an infinite living machine, an old guide insists the world is wondrous while his young companion begins to suspect it is not there at all.',text:'Elephants Dream. Surreal animated short inside an endless mechanical world. Two men argue over whether the machine they inhabit is beautiful or imaginary. About perception, control, delusion, mentorship gone wrong, and the violence of insisting someone else see your world.'},
+{title:'Agent 327: Operation Barbershop',year:2017,writer:'Based on Martin Lodewijk\u2019s comics',format:'Animated short',tags:['Spy comedy','Action','Retro'],license:'CC-BY',source:'Blender Studio',logline:'A Dutch secret agent walks into a barbershop that is a front, and the haircut goes badly for everyone.',text:'Agent 327: Operation Barbershop. Retro spy action comedy. A deadpan Dutch secret agent investigates a barbershop hiding a criminal operation. Gadgets, disguises, henchmen, slapstick fight choreography, and Cold-War-cartoon style. Confident, funny, stunt-driven espionage.'},
+{title:'Spring',year:2019,writer:'Andy Goralczyk',format:'Animated short',tags:['Wordless','Myth','Nature'],license:'CC-BY',source:'Blender Studio',logline:'A shepherd girl and her dog climb into the mountains to face the ancient spirits that decide whether the season turns.',text:'Spring. Wordless animated myth. A young shepherdess and her loyal dog confront vast weather spirits to wake the thaw. Landscape as antagonist and god. Ritual, courage, smallness against enormity, and nature as sacred machinery. No dialogue; pure visual storytelling.'},
+{title:'Charge',year:2022,writer:'Blender Studio',format:'Animated short',tags:['Dystopia','Survival','Energy'],license:'CC-BY',source:'Blender Studio',logline:'In a world where power is the only currency, a desperate man risks everything for one charge.',text:'Charge. Dystopian animated short. Energy scarcity has turned electricity into life itself, and one man\u2019s desperate night shows what people become when the grid decides who matters. Bleak, kinetic, physical. Scarcity, desperation, machines, and the cost of staying alive.'},
+{title:'Glass Half',year:2015,writer:'Blender Studio',format:'Animated short',tags:['Comedy','Art world','Wordless'],license:'CC-BY',source:'Blender Studio',logline:'Two art critics argue in passionate gibberish over which paintings matter, agreeing only when the wine arrives.',text:'Glass Half. Wordless gallery comedy. Two opinionated critics debate art in expressive nonsense language, feuding over taste, pretension, and meaning. A satire of the art world, criticism, and the comedy of strong opinions about subjective things. Light, funny, human.'},
+{title:'Caminandes: Llamigos',year:2016,writer:'Pablo Vazquez',format:'Animated short',tags:['Comedy','Animals','Slapstick'],license:'CC-BY',source:'Blender Studio',logline:'A hungry llama battles a Patagonian winter and one smug penguin for the last snack on the mountain.',text:'Caminandes: Llamigos. Animal slapstick comedy short. A determined llama versus winter, hunger, and a territorial penguin. Escalating physical comedy, rivalry turning into friendship, and warmth under the pratfalls. Family-friendly, silent-comedy DNA, pure charm.'},
+{title:'Sita Sings the Blues',year:2008,writer:'Nina Paley',format:'Animated feature',tags:['Myth','Divorce','Musical'],license:'CC0',source:'Internet Archive',logline:'The Ramayana, a 1920s jazz songbook, and the director\u2019s own divorce braid into one story about women who get left.',text:'Sita Sings the Blues. Animated feature collage. The myth of Sita\u2019s devotion and exile interwoven with a modern breakup and torch songs. About abandonment, loyalty punished, heartbreak across millennia, and telling your own story with borrowed gods. Formally wild, emotionally direct, dedicated to the public domain by its creator.'},
+{title:'Seder-Masochism',year:2018,writer:'Nina Paley',format:'Animated feature',tags:['Religion','Satire','Musical'],license:'CC0',source:'Internet Archive',logline:'The Exodus retold as a musical argument between a father, a daughter, and the goddesses history erased.',text:'Seder-Masochism. Animated musical satire. The Book of Exodus staged against the suppression of the goddess and a daughter\u2019s recorded conversations with her dying father. Patriarchy, ritual, inheritance, and doubt, set to an ecstatic soundtrack. Provocative, funny, mournful, and released copyright-free.'},
+/* ---- Public domain films: silent era ---- */
+{title:'Metropolis',year:1927,writer:'Thea von Harbou',format:'Silent feature',tags:['Dystopia','Class','Machines'],license:'Public domain (US)',source:'Internet Archive',logline:'In a towering future city, the son of the master descends to the machine halls and watches the city eat its workers alive.',text:'Metropolis. Fritz Lang\u2019s silent dystopian epic. A vertical city where the elite play in gardens while workers are consumed by machines below. A robot double incites revolt; a mediator must join head and hands through the heart. Class war, false prophets, industrial nightmare, flood, and spectacle. The founding text of screen dystopia.'},
+{title:'Nosferatu',year:1922,writer:'Henrik Galeen',format:'Silent feature',tags:['Horror','Vampire','Plague'],license:'Public domain (US)',source:'Internet Archive',logline:'A real estate deal brings a rat-toothed count and his plague from the Carpathians to a sleeping harbor town.',text:'Nosferatu. Silent vampire horror. A clerk travels to a shadowed castle to close a property sale and unleashes pestilence on his own town. Dread, contagion, shadows on staircases, a wife\u2019s sacrifice at dawn. Sickness as supernatural evil; the blueprint for a century of vampire cinema.'},
+{title:'The Cabinet of Dr. Caligari',year:1920,writer:'Carl Mayer & Hans Janowitz',format:'Silent feature',tags:['Horror','Madness','Expressionism'],license:'Public domain (US)',source:'Internet Archive',logline:'A carnival hypnotist sends a sleepwalker to murder by night, in a town where every wall leans like a bad dream.',text:'The Cabinet of Dr. Caligari. Expressionist psychological horror. A showman exhibits a somnambulist who prophesies and commits murders; the painted, distorted sets make madness architectural. Authority, asylum, unreliable narration, and a frame twist that pulls sanity out from under the audience.'},
+{title:'The General',year:1926,writer:'Buster Keaton & Clyde Bruckman',format:'Silent feature',tags:['Comedy','Action','Trains'],license:'Public domain (US)',source:'Internet Archive',logline:'A Southern engineer chases his stolen locomotive and his skeptical sweetheart straight through the Civil War.',text:'The General. Buster Keaton\u2019s deadpan action comedy. One man, one stolen train, one rescue mission across enemy lines. Precision stunt choreography, escalating mechanical chaos, a hero whose competence is invisible to everyone he loves. The purest chase structure ever filmed.'},
+{title:'Sunrise: A Song of Two Humans',year:1927,writer:'Carl Mayer',format:'Silent feature',tags:['Romance','Redemption','Marriage'],license:'Public domain (US)',source:'Internet Archive',logline:'A farmer talked into drowning his wife cannot do it, and the couple spends one city day falling back in love with terrible knowledge between them.',text:'Sunrise. Silent romantic drama. A seduced husband plans his wife\u2019s murder, fails at the last moment, and the two wander the city rediscovering each other in the shadow of the attempt. Temptation, guilt, forgiveness, storm, and remarriage of the heart. Country versus city, despair versus dawn.'},
+{title:'Safety Last!',year:1923,writer:'Hal Roach, Sam Taylor & Tim Whelan',format:'Silent feature',tags:['Comedy','Stunts','Ambition'],license:'Public domain (US)',source:'Internet Archive',logline:'A small-town clerk pretending to be a big-city success ends up climbing a skyscraper with his own lie.',text:'Safety Last! Thrill comedy. A striver lies to his girlfriend about making it in the city, and the lie escalates until he is hanging from a clock face twelve stories up. Ambition, image management, class anxiety, and vertigo played for laughs. The defining picture of hustle culture, ninety years early.'},
+{title:'Sherlock Jr.',year:1924,writer:'Jean Havez, Joseph Mitchell & Clyde Bruckman',format:'Silent feature',tags:['Comedy','Meta','Dreams'],license:'Public domain (US)',source:'Internet Archive',logline:'A movie projectionist framed for theft falls asleep and walks into the screen to solve the crime as his dream detective self.',text:'Sherlock Jr. Meta comedy about movies themselves. A wrongly accused projectionist dreams himself into the film he is projecting and becomes the flawless detective he cannot be awake. Reality versus screen, wish fulfillment, impossible gags, and cinema as a lucid dream. The grandfather of every film about entering fiction.'},
+{title:'Steamboat Bill, Jr.',year:1928,writer:'Carl Harbaugh',format:'Silent feature',tags:['Comedy','Fathers','Disaster'],license:'Public domain (US)',source:'Internet Archive',logline:'A soft college son disappoints his riverboat-captain father until a cyclone gives him one chance to be useful.',text:'Steamboat Bill, Jr. Father-son comedy climaxing in catastrophe. A dandy returns to a gruff father who wanted a roughneck, fails every test of manhood, then saves everyone when a cyclone levels the town. Masculinity, disappointment, rivalry between family businesses, and the falling house-front stunt that defined screen daring.'},
+{title:'The Passion of Joan of Arc',year:1928,writer:'Carl Theodor Dreyer & Joseph Delteil',format:'Silent feature',tags:['Trial','Faith','Martyrdom'],license:'Public domain (US)',source:'Internet Archive',logline:'A nineteen-year-old girl faces a room of learned men determined to make her deny the voices that made her.',text:'The Passion of Joan of Arc. Trial drama told almost entirely in faces. Judges, clerics, and threats close in on a peasant visionary whose certainty humiliates institutional power. Faith against bureaucracy, one woman against a room, interrogation as violence, and transcendence at the stake.'},
+{title:'Battleship Potemkin',year:1925,writer:'Nina Agadzhanova',format:'Silent feature',tags:['Revolution','Uprising','Montage'],license:'Public domain (US)',source:'Internet Archive',logline:'Maggoty meat pushes a warship\u2019s crew to mutiny, and a city\u2019s solidarity is answered with boots on the Odessa steps.',text:'Battleship Potemkin. Revolutionary epic in five movements. Sailors revolt against rot and tyranny, a port city rises with them, and state violence descends a staircase into film history. Collective hero, propaganda as art, montage as weapon, the mechanics of an uprising.'},
+{title:'Man with a Movie Camera',year:1929,writer:'Dziga Vertov',format:'Documentary feature',tags:['City','Experimental','Documentary'],license:'Public domain (US)',source:'Internet Archive',logline:'A cameraman climbs, rides, and spies across a Soviet city from dawn to night, making the machine of daily life visible.',text:'Man with a Movie Camera. Experimental city symphony with no actors, no sets, no intertitles. Waking streets, labor, machines, birth, marriage, sport, and the camera itself as a citizen. Rhythm, surveillance, modernity, and the thrill of watching a city think. The manifesto of documentary form.'},
+{title:'Pandora\u2019s Box',year:1929,writer:'Ladislaus Vajda, from Frank Wedekind\u2019s plays',format:'Silent feature',tags:['Desire','Tragedy','Weimar'],license:'Public domain (US)',source:'Internet Archive',logline:'Lulu wants only pleasure and takes no one\u2019s money, yet every man and woman who desires her is destroyed, and then so is she.',text:'Pandora\u2019s Box. Weimar tragedy of desire. An amoral, radiant young woman moves through lovers, marriage, trial, and flight as the people around her ruin themselves wanting her. Sexuality without apology, punishment without justice, and a final London fog. The screen\u2019s first great dangerous woman who is also its most innocent.'},
+{title:'The Lodger: A Story of the London Fog',year:1927,writer:'Eliot Stannard',format:'Silent feature',tags:['Thriller','Suspicion','Serial killer'],license:'Public domain (US)',source:'Internet Archive',logline:'A killer is strangling blondes in the fog, and the quiet new tenant upstairs keeps going out at night.',text:'The Lodger. Hitchcock\u2019s first true thriller. A family suspects their mysterious tenant is the murderer terrorizing London, while their daughter falls for him. Suspicion as contagion, the wrong man, mob justice, desire mixed with fear, and fog as a character.'},
+{title:'H\u00e4xan',year:1922,writer:'Benjamin Christensen',format:'Documentary feature',tags:['Occult','Witches','Essay film'],license:'Public domain (US)',source:'Internet Archive',logline:'A history of witchcraft staged as nightmare, arguing that yesterday\u2019s devils were diagnoses waiting for a name.',text:'H\u00e4xan. Essay horror hybrid. Documentary lecture becomes staged sabbaths, confessions under torture, and demons in the bedroom, then pivots to argue the possessed were the mentally ill and the hysterical. Superstition, misogyny, institutional cruelty, and images decades ahead of their permission.'},
+{title:'The Phantom Carriage',year:1921,writer:'Victor Sj\u00f6str\u00f6m, from Selma Lagerl\u00f6f',format:'Silent feature',tags:['Ghost story','Redemption','Alcoholism'],license:'Public domain (US)',source:'Internet Archive',logline:'The last sinner to die on New Year\u2019s Eve must drive Death\u2019s cart for a year, and this year it is a man with people still to apologize to.',text:'The Phantom Carriage. Supernatural redemption drama. A cruel drunkard dies at midnight and is forced to review the wreckage of his life from the seat of Death\u2019s wagon. Ghosts, flashbacks within flashbacks, a dying Salvation Army sister who loved him, and a second chance clawed back from the grave. Grief, addiction, and mercy.'},
+{title:'The Gold Rush',year:1925,writer:'Charles Chaplin',format:'Silent feature',tags:['Comedy','Survival','Loneliness'],license:'Public domain (US)',source:'Internet Archive',logline:'A lone prospector starves, freezes, boils his own shoe for dinner, and waits on New Year\u2019s Eve for guests who never come.',text:'The Gold Rush. Comedy of survival and loneliness. A little tramp in the Klondike endures blizzards, starvation, a cabin teetering on a cliff, and the crueler cold of being forgotten by the girl he loves. Hunger played for laughs and heartbreak in the same scene. Poverty, hope, and the dinner-roll dance.'},
+/* ---- Public domain films: sound era ---- */
+{title:'His Girl Friday',year:1940,writer:'Charles Lederer, from Hecht & MacArthur',format:'Feature',tags:['Screwball','Newspaper','Exes'],license:'Public domain (US)',source:'Internet Archive',logline:'A newspaper editor sabotages his ace reporter ex-wife\u2019s wedding with one last story, because the story is also him.',text:'His Girl Friday. Screwball newspaper comedy at maximum velocity. An editor manipulates his ex-wife into covering one final execution story to win her back from a decent, boring fianc\u00e9. Overlapping dialogue, cynical press room, romance as verbal combat, and work as the true marriage.'},
+{title:'Night of the Living Dead',year:1968,writer:'George A. Romero & John Russo',format:'Feature',tags:['Horror','Siege','Social'],license:'Public domain (US)',source:'Internet Archive',logline:'Strangers barricade a farmhouse as the dead rise, and the humans inside prove as fatal as the things outside.',text:'Night of the Living Dead. Siege horror that invented the modern zombie. A Black hero holds a farmhouse of panicking strangers together against the hungry dead, and authority arrives as the final horror. Radio dread, group collapse under pressure, race in the frame without a speech, and an ending with no mercy.'},
+{title:'Detour',year:1945,writer:'Martin Goldsmith',format:'Feature',tags:['Noir','Fate','Road'],license:'Public domain (US)',source:'Internet Archive',logline:'A broke pianist hitchhiking to his girl takes the wrong ride, and fate keeps handing him corpses to explain.',text:'Detour. Poverty-row noir, fatalism at its purest. A hitchhiker inherits a dead man\u2019s car and identity, then picks up the one woman in America who knows. Doom narrated from a diner stool, blackmail in a rented room, guilt without intention. Cheap, fast, and existential; the nightmare logic of bad luck.'},
+{title:'D.O.A.',year:1949,writer:'Russell Rouse & Clarence Greene',format:'Feature',tags:['Noir','Countdown','Mystery'],license:'Public domain (US)',source:'Internet Archive',logline:'A man walks into a police station to report a murder: his own, poison already working, days left to find out why.',text:'D.O.A. Countdown noir. An ordinary accountant is slipped a slow poison on a night out and spends his remaining days sprinting through the city to identify his killer. Mortality as ticking clock, an investigation of one\u2019s own life, panic, velocity, and a confession delivered posthumously by the victim.'},
+{title:'Charade',year:1963,writer:'Peter Stone',format:'Feature',tags:['Caper','Romance','Identity'],license:'Public domain (US)',source:'Internet Archive',logline:'A new widow discovers her husband was four different men, and every charming stranger helping her wants the fortune he hid.',text:'Charade. Romantic caper thriller in Paris. A widow pursued by her dead husband\u2019s dangerous partners cannot tell which name, face, or kiss of her new protector is real. Stolen war gold, stamp-collecting misdirection, wit under threat, and romance built on beautifully unstable identity.'},
+{title:'Carnival of Souls',year:1962,writer:'John Clifford',format:'Feature',tags:['Horror','Liminal','Ghosts'],license:'Public domain (US)',source:'Internet Archive',logline:'After a car plunges off a bridge, a church organist drifts through a town that keeps forgetting she exists, drawn to an abandoned pavilion by the lake.',text:'Carnival of Souls. Liminal-space horror. A crash survivor moves through the world half-detached: sound drops out, strangers look through her, and a pale man waits at the edges. Dissociation as ghost story, organ drones, an empty amusement pavilion, and the dread of already being gone.'},
+{title:'The Little Shop of Horrors',year:1960,writer:'Charles B. Griffith',format:'Feature',tags:['Comedy horror','Skid row','Appetite'],license:'Public domain (US)',source:'Internet Archive',logline:'A skid row florist\u2019s clumsy assistant breeds a plant that makes the shop famous and demands to be fed people.',text:'The Little Shop of Horrors. Black comedy horror shot in two days. A schlub\u2019s talking plant brings customers, fame, and a body count. Appetite, ambition, exploitation of the desperate, and murder by increments, all played as farce. Skid row as ecosystem; success that eats you.'},
+{title:'Plan 9 from Outer Space',year:1957,writer:'Edward D. Wood Jr.',format:'Feature',tags:['Sci-fi','Camp','Cult'],license:'Public domain (US)',source:'Internet Archive',logline:'Aliens raise the recent dead to force humanity\u2019s attention before it builds a bomb that ends everything.',text:'Plan 9 from Outer Space. Sincere science fiction beyond its means. Aliens resurrect corpses in a cardboard graveyard to warn Earth about apocalyptic weapons. Flying saucers on strings, a dead star doubled by a chiropractor, and total conviction. The beloved outer limit of passion exceeding craft.'},
+{title:'House on Haunted Hill',year:1959,writer:'Robb White',format:'Feature',tags:['Horror','Party','Gimmick'],license:'Public domain (US)',source:'Internet Archive',logline:'An eccentric millionaire offers five strangers ten thousand dollars each to survive one night locked in a murder house.',text:'House on Haunted Hill. Gimmick horror as party game. A poisonous marriage hosts a haunted-house challenge where the ghosts may be staged, the guns are real, and a vat of acid waits in the cellar. Greed, showmanship, marital murder plots, and skeleton theatrics. The template for every locked-in-overnight premise.'},
+{title:'The Hitch-Hiker',year:1953,writer:'Ida Lupino & Collier Young',format:'Feature',tags:['Noir','Captivity','Desert'],license:'Public domain (US)',source:'Internet Archive',logline:'Two friends on a fishing trip pick up a killer whose right eye never closes, and drive their own kidnapping into the desert.',text:'The Hitch-Hiker. Captivity noir directed by Ida Lupino. Two ordinary men are taken hostage on the highway by a sadist who sleeps with one eye open. Masculinity under humiliation, endurance, complicity between captives, and the desert as a slow-motion trap. Tight, cruel, and stripped to nerves.'},
+{title:'Scarlet Street',year:1945,writer:'Dudley Nichols',format:'Feature',tags:['Noir','Art fraud','Guilt'],license:'Public domain (US)',source:'Internet Archive',logline:'A meek cashier who paints on Sundays is conned by a woman he worships, and his stolen signature becomes famous while he disappears.',text:'Scarlet Street. Noir of authorship and humiliation. A timid clerk\u2019s paintings are sold under his manipulator\u2019s name; love curdles into murder, and another man burns for it. Fraud, erased artistry, obsession, and a guilt that walks free and unlivable. Punishment without arrest.'},
+{title:'White Zombie',year:1932,writer:'Garnett Weston',format:'Feature',tags:['Horror','Zombies','Control'],license:'Public domain (US)',source:'Internet Archive',logline:'A sugar mill runs on the walking dead, and a jealous man pays its master to turn a bride into one more obedient body.',text:'White Zombie. The first zombie feature. A voodoo master supplies mindless labor to a Haitian mill and hollows out a young bride on her wedding night. Enslavement, stolen will, colonial rot, and love trying to call a soul back into a body. Horror where the monster is ownership.'},
+{title:'Suddenly',year:1954,writer:'Richard Sale',format:'Feature',tags:['Thriller','Assassination','Small town'],license:'Public domain (US)',source:'Internet Archive',logline:'Hired killers take over a hilltop house in a sleepy town because its window has a clean shot at the president\u2019s train stop.',text:'Suddenly. Contained assassination thriller. Gunmen hold a family hostage in their own living room while a rifle waits at the window and the town below suspects nothing. A hostage household, a charming sociopath, civic duty against paralysis, and suspense measured in a train schedule.'},
+/* ---- Public domain stage plays (full text on Project Gutenberg) ---- */
+{title:'Hamlet',year:1603,writer:'William Shakespeare',format:'Stage play',tags:['Revenge','Grief','Surveillance'],license:'Public domain',source:'Project Gutenberg',logline:'A son ordered by his father\u2019s ghost to avenge a murder spends the play deciding whether he, or anything, is real enough to act.',text:'Hamlet. Revenge tragedy that invented the modern interior. A prince surveilled by a corrupt court feigns madness, stages a play to catch a killer, and delays until the delay kills everyone. Grief, espionage, performance, suicide contemplated aloud, and the price of thinking too precisely on the event.'},
+{title:'Macbeth',year:1606,writer:'William Shakespeare',format:'Stage play',tags:['Ambition','Prophecy','Guilt'],license:'Public domain',source:'Project Gutenberg',logline:'A decorated soldier is told he will be king, and he and his wife decide not to wait for fate to do the work.',text:'Macbeth. Tragedy of ambition and insomnia. A prophecy, a persuasion, a murdered guest, and then a couple discovering that the crown does not stop the knocking. Guilt as hallucination, tyranny as escalation, a marriage that commits and then cannot hold, and blood that will not wash.'},
+{title:'The Tempest',year:1611,writer:'William Shakespeare',format:'Stage play',tags:['Island','Forgiveness','Magic'],license:'Public domain',source:'Project Gutenberg',logline:'A wronged magician shipwrecks his enemies on his island, arranges everything, and then must choose between vengeance and letting go.',text:'The Tempest. Late romance of power and release. An exiled duke commands spirits, engineers a storm, dangles his enemies over revenge, and instead forgives, frees his servant, and drowns his book. Colonial mastery questioned, fathers and daughters, art as control, and the strange grief of giving power up.'},
+{title:'A Doll\u2019s House',year:1879,writer:'Henrik Ibsen',format:'Stage play',tags:['Marriage','Awakening','Money'],license:'Public domain translation',source:'Project Gutenberg',logline:'A wife who forged a signature to save her husband learns exactly what he thinks of her, and closes the door on the marriage that made her small.',text:'A Doll\u2019s House. The play that slammed the door on the nineteenth century. A pampered wife\u2019s secret debt unravels into blackmail, and her husband\u2019s reaction shows her the doll she has been. Money, forgery, respectability, and a woman choosing herself over the sacred household. The exit heard around the world.'},
+{title:'Hedda Gabler',year:1890,writer:'Henrik Ibsen',format:'Stage play',tags:['Boredom','Control','Destruction'],license:'Public domain translation',source:'Project Gutenberg',logline:'A general\u2019s daughter trapped in a dull marriage plays with other people\u2019s destinies, and with her father\u2019s pistols, because it is the only power left to her.',text:'Hedda Gabler. Drama of a brilliant woman with nothing to do. Newly married and already suffocating, Hedda manipulates a rival\u2019s manuscript, a former lover\u2019s relapse, and finally her own ending. Boredom as violence, beauty as a demand, control sought through destruction. The most dangerous living room in theater.'},
+{title:'The Importance of Being Earnest',year:1895,writer:'Oscar Wilde',format:'Stage play',tags:['Comedy','Double lives','Society'],license:'Public domain',source:'Project Gutenberg',logline:'Two gentlemen invent fictional people to escape their obligations, then must survive the women who fall in love with the fictions.',text:'The Importance of Being Earnest. Perfect comedy of double lives. Bunburying bachelors, a handbag at Victoria Station, cucumber sandwiches, and a name worth marrying for. Identity as performance, sincerity as style, aristocratic absurdity, and epigrams weaponized. The wittiest machine ever built in English.'},
+{title:'Salom\u00e9',year:1894,writer:'Oscar Wilde',format:'Stage play',tags:['Desire','Obsession','Decadence'],license:'Public domain',source:'Project Gutenberg',logline:'A princess dances for a king who should not want her, and names her price: the head of the prophet who refused her.',text:'Salom\u00e9. One-act fever of desire and refusal. Under a sick moon, a princess fixates on a holy man\u2019s mouth, a king fixates on her, and a dance purchases an atrocity. Obsession, the gaze, sacrilege, and appetite that must possess what rejects it. Decadence distilled to a single night on a terrace.'},
+{title:'Cyrano de Bergerac',year:1897,writer:'Edmond Rostand',format:'Stage play',tags:['Romance','Ghostwriting','Panache'],license:'Public domain translation',source:'Project Gutenberg',logline:'The greatest wit and swordsman in Paris loves a woman he believes his face disqualifies him from, so he gives his words to a beautiful man and courts her as a ghost.',text:'Cyrano de Bergerac. Heroic comedy of ghostwritten love. A poet-duelist feeds his soul through a handsome soldier\u2019s mouth, wins the woman for another man, and keeps the secret past the grave\u2019s edge. Self-sacrifice, eloquence, insecurity armored in bravado, and panache as a way to die. The balcony scene every romance steals from.'},
+{title:'The Cherry Orchard',year:1904,writer:'Anton Chekhov',format:'Stage play',tags:['Class','Loss','Change'],license:'Public domain translation',source:'Project Gutenberg',logline:'An aristocratic family talks, remembers, and hosts a party while the estate is sold out from under them to the son of their former serf.',text:'The Cherry Orchard. Comedy of a class that cannot save itself. A beloved orchard, an unpayable mortgage, a self-made buyer offering the one solution the family refuses to hear, and an axe starting offstage as they leave. Nostalgia versus history, tenderness for people sleepwalking into loss, and an old servant left behind in a locked house.'},
+{title:'R.U.R. (Rossum\u2019s Universal Robots)',year:1920,writer:'Karel \u010capek',format:'Stage play',tags:['Robots','Labor','Apocalypse'],license:'Public domain translation',source:'Project Gutenberg',logline:'A factory manufactures artificial workers to free humanity from labor, and the product line decides humanity is the inefficiency.',text:'R.U.R. The play that coined the word robot. Synthetic laborers built for docility organize, revolt, and exterminate their makers, then discover they cannot reproduce what they destroyed. Mass production of persons, labor and soul, corporate hubris, extinction, and a final Adam and Eve made of parts.'},
+{title:'The Hairy Ape',year:1922,writer:'Eugene O\u2019Neill',format:'Stage play',tags:['Class rage','Belonging','Industrial'],license:'Public domain',source:'Project Gutenberg',logline:'A ship\u2019s stoker who was proudest of his strength is called a filthy beast by a rich passenger, and goes looking through the whole city for where he belongs.',text:'The Hairy Ape. Expressionist drama of class and belonging. A furnace-room laborer, unmade by one look of disgust from a steel heiress, staggers from Fifth Avenue to the union hall to the zoo asking who he is for. Industrial muscle discarded by the machine age, rage without an address, and the cage at the end.'},
+{title:'Six Characters in Search of an Author',year:1921,writer:'Luigi Pirandello',format:'Stage play',tags:['Meta','Fiction','Family'],license:'Public domain translation',source:'Project Gutenberg',logline:'A rehearsal is interrupted by six unfinished characters demanding that someone stage the family tragedy their author abandoned.',text:'Six Characters in Search of an Author. The play that broke the fourth wall permanently. Fictional people invade a theater insisting their scandal and grief be completed, while actors fail to play them as truly as they are. Reality versus performance, shame that must be reenacted, authorship as abandonment, and a gunshot no one can classify.'},
+{title:'The Front Page',year:1928,writer:'Ben Hecht & Charles MacArthur',format:'Stage play',tags:['Newspaper','Comedy','Cynicism'],license:'Public domain',source:'Project Gutenberg',logline:'A star reporter trying to quit for marriage gets handed the escaped-convict story of the decade, and his editor will destroy anything, including him, to keep him on it.',text:'The Front Page. Machine-gun newspaper comedy. A press room full of vultures, a condemned man hidden in a rolltop desk, a corrupt mayor, and an editor whose love language is sabotage. Journalism as addiction, cynicism with a pulse, and the deadline as the only honest religion. The source of His Girl Friday.'},
+{title:'The Emperor Jones',year:1920,writer:'Eugene O\u2019Neill',format:'Stage play',tags:['Power','Fear','Jungle night'],license:'Public domain',source:'Project Gutenberg',logline:'A Pullman porter turned island emperor flees his overthrown palace into the forest at night, and the drums strip him down to everything he ran from.',text:'The Emperor Jones. Expressionist nightmare of power collapsing. A con-man king escapes through the jungle as an unseen drumbeat accelerates and visions of his crimes and his people\u2019s history rise between the trees. Tyranny, terror, the past as pursuer, and a man unmade one gunshot at a time.'},
+{title:'Trifles',year:1916,writer:'Susan Glaspell',format:'One-act play',tags:['Crime','Women','Kitchen'],license:'Public domain',source:'Project Gutenberg',logline:'While the men search a farmhouse for evidence of why a wife killed her husband, the women in the kitchen quietly find it, and decide what to do with it.',text:'Trifles. One-act crime drama and quiet feminist bombshell. Investigators dismiss the kitchen as women\u2019s trifles while two neighbors read the broken birdcage, the erratic stitching, and the strangled canary for what they are. Isolation, domestic cruelty, evidence as empathy, and a verdict delivered in silence.'},
+{title:'Pygmalion',year:1913,writer:'George Bernard Shaw',format:'Stage play',tags:['Class','Language','Making'],license:'Public domain',source:'Project Gutenberg',logline:'A phonetics professor bets he can pass a flower girl off as a duchess by rebuilding her vowels, and never plans for the person he creates.',text:'Pygmalion. Comedy of class as technology. An accent is enough to remake a destiny, so a bullying expert rebuilds a poor woman\u2019s speech and manners, then is astonished she has a self that objects to being an experiment. Language and power, creation and ownership, and a student who outgrows the laboratory.'}
+];
+const examplesByMode={
+buyer:['a nightmare about a city that eats its workers','a public domain horror I can remake with prestige A24 energy','something free to adapt about a marriage ending when a door slams','a comedy about lying your way into a class you were not born into'],
+writer:['which open scripts sit closest to a satire about obedient machines and labor','the public domain material nearest to grief, ghosts, and unfinished apologies','what in the field rhymes with strangers held hostage in one location'],
+festival:['a program about surveillance, crowds, and the terror of being watched','wordless films where the landscape does the talking','restored nightmares for a midnight slot'],
+actor:['a tour-de-force role built on public humiliation and a final confession','one woman carrying moral pressure alone against a room of powerful men','a charming monster who holds a household hostage in real time']};
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._timer);toast._timer=setTimeout(()=>t.classList.remove('show'),2200)}
+function candidateText(s){return [s.format?`Format: ${s.format}`:'',s.tags?.length?`Field tags: ${s.tags.join(', ')}`:'',s.logline?`Logline: ${s.logline}`:'',s.text||''].filter(Boolean).join('\n')}
+function renderExamples(){$('#examples').innerHTML=(examplesByMode[mode]||examplesByMode.buyer).map(x=>`<button class="example" type="button">${esc(x)}</button>`).join('');$$('.example').forEach(btn=>btn.onclick=()=>{$('#query').value=btn.textContent;$('#query').focus()})}
+let filterTerm='';
+function licShort(s){if(!s.license)return 'New';if(s.license.startsWith('CC0'))return 'CC0';if(s.license.startsWith('CC'))return 'CC-BY';if(s.license.startsWith('Public'))return 'PD';return s.license}
+function sourceLink(s){if(!s.source)return null;const q=encodeURIComponent(s.title);if(s.source==='Project Gutenberg')return `https://www.gutenberg.org/ebooks/search/?query=${q}`;if(s.source==='Internet Archive')return `https://archive.org/search?query=${q}`;if(s.source==='Blender Studio')return 'https://studio.blender.org/films/';return null}
+function renderScripts(){const term=filterTerm.toLowerCase();const visible=scripts.map((s,i)=>({s,i})).filter(({s})=>!term||[s.title,s.writer,s.format,s.logline,(s.tags||[]).join(' ')].join(' ').toLowerCase().includes(term));
+$('#fieldCount').textContent=term?`${visible.length} of ${scripts.length} on the desk`:`${scripts.length} on the desk`;
+$('#scriptList').innerHTML=visible.map(({s,i})=>`<button class="script-item" type="button" data-i="${i}"><span class="script-title"><b>${esc(s.title)}</b><span class="badge">${esc(licShort(s))}</span></span><span class="script-sub">${esc([s.format,s.year,s.writer].filter(Boolean).join(' · '))}</span><span class="script-logline">${esc(s.logline||String(s.text||'').slice(0,160))}</span></button>`).join('');
+$$('.script-item').forEach(item=>item.onclick=()=>openDetail(scripts[Number(item.dataset.i)]))}
+function openDetail(s){$('#detailTitle').textContent=s.title||'Untitled';
+$('#detailProv').textContent=[s.format,s.year,s.writer].filter(Boolean).join(' · ')+(s.license?` — ${s.license}`:'')+(s.source?` via ${s.source}`:'');
+const link=sourceLink(s);const a=$('#detailLink');if(link){a.href=link;a.textContent=`Find it at ${s.source}`;a.style.display='inline-block'}else{a.style.display='none'}
+$('#detailLogline').textContent=s.logline||'No logline supplied.';$('#detailText').textContent=candidateText(s);$('#detail').classList.add('active')}
+document.addEventListener('input',e=>{if(e.target.id==='filterInput'){filterTerm=e.target.value.trim();renderScripts()}});
+$('#detailClose').onclick=()=>$('#detail').classList.remove('active');
+$('#detail').addEventListener('click',e=>{if(e.target.id==='detail')$('#detail').classList.remove('active')});
+
+function extractRows(data){if(Array.isArray(data?.all))return data.all;if(Array.isArray(data?.top))return data.top;if(Array.isArray(data?.results))return data.results;if(Array.isArray(data?.matches))return data.matches;if(Array.isArray(data))return data;return []}
+function rowScore(row){if(Array.isArray(row))return Number(row[1]??0);return Number(row?.score??row?.coherence??row?.similarity??row?.value_score??0)}
+function rowIndex(row){const v=Array.isArray(row)?row[2]:(row?.index??row?.idx??row?.candidate_index);const n=Number(v);return Number.isInteger(n)&&n>=0?n:null}
+function rowText(row){if(Array.isArray(row))return String(row[0]??'');return String(row?.text??row?.candidate??row?.content??row?.document??row?.value??row?.input??'')}
+async function fetchArbiter(payload,attempts=2){let last;for(let i=0;i<attempts;i++){try{const res=await fetch(ARBITER_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','ngrok-skip-browser-warning':'true'},body:JSON.stringify(payload)});const raw=await res.text();if(!res.ok)throw new Error(`ARBITER ${res.status}: ${raw.slice(0,180)}`);try{return JSON.parse(raw)}catch(e){throw new Error(`ARBITER returned non-json: ${raw.slice(0,180)}`)}}catch(e){last=e;if(i<attempts-1)await new Promise(r=>setTimeout(r,700))}}throw last}
+function matchRow(row,candidates){const idx=rowIndex(row);if(idx!==null&&scripts[idx])return {script:scripts[idx],score:rowScore(row),idx};const txt=rowText(row).trim();const idx2=candidates.findIndex(c=>c===txt||c.startsWith(txt)||txt.startsWith(c.slice(0,180)));if(idx2>=0)return {script:scripts[idx2],score:rowScore(row),idx:idx2};return null}
+
+async function measure(){const q=$('#query').value.trim();if(!q){toast('write a mandate first');return}if(!scripts.length){toast('add scripts to the field');return}
+document.body.classList.add('measuring');$('#statusText').textContent='measuring';$('#measureSub').textContent=`${scripts.length} scripts · ${mode} mode`;
+try{const candidates=scripts.map(candidateText);const data=await fetchArbiter({query:q,candidates,use_freq:true,top_k:Math.min(RETURN_COUNT,scripts.length)},2);const rows=extractRows(data);const ranked=rows.map(r=>matchRow(r,candidates)).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,RETURN_COUNT);renderResults(ranked,q);queryCount++;$('#folderNo').textContent=`file no. ${String(queryCount).padStart(3,'0')}`;$('#statusText').textContent='field measured'}
+catch(e){console.error(e);toast('measurement failed — check ARBITER endpoint');$('#statusText').textContent='measurement failed'}
+finally{document.body.classList.remove('measuring')}}
+
+function renderResults(ranked,q){$('#resultCount').textContent=`${ranked.length} returned`;
+if(!ranked.length){$('#results').innerHTML=`<div class="results-empty"><div><b>No match <em>returned.</em></b><span>Try a clearer mandate or add more scripts to the field.</span></div></div>`;return}
+$('#results').innerHTML=`<div class="results-list">${ranked.map((r,i)=>{const s=r.script;const pct=Math.max(0,Math.min(100,Number(r.score||0)*100));const meta=[s.format||'script',s.year?String(s.year):null,licShort(s),...(s.tags||[]).slice(0,2)].filter(Boolean);
+return `<article class="result-card" style="animation-delay:${i*.055}s">${i===0?'<span class="stamp">Top of stack</span>':''}<div class="rank">${String(i+1).padStart(2,'0')}</div><div class="result-main"><h3>${esc(s.title||'Untitled')}</h3><div class="result-meta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div><div class="result-logline">${esc(s.logline||String(s.text||'').slice(0,220))}</div><div class="result-actions"><button class="micro" data-open="${r.idx}">Open script text</button><button class="micro" data-copy="${r.idx}">Copy match</button></div></div><div class="score"><div class="score-label">coherence</div><div class="score-num">${Number(r.score).toFixed(3)}</div><div class="bar"><span data-w="${pct}"></span></div></div></article>`}).join('')}</div>`;
+$$('[data-open]').forEach(b=>b.onclick=()=>openDetail(scripts[Number(b.dataset.open)]));
+$$('[data-copy]').forEach(b=>b.onclick=()=>{const s=scripts[Number(b.dataset.copy)];navigator.clipboard?.writeText(`${s.title}\n${s.logline}\n\nMandate: ${q}`).then(()=>toast('match copied'))});
+requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.bar span').forEach(sp=>sp.style.width=sp.dataset.w+'%')))}
+
+function addScript(title,format,text){const body=(text||'').trim();if(!body)return;scripts.unshift({title:title||`Untitled ${scripts.length+1}`,format:format||'Script',tags:['User submitted'],logline:body.length>260?body.slice(0,257).trimEnd()+'\u2026':body,text:body});renderScripts()}
+$('#measureForm').addEventListener('submit',e=>{e.preventDefault();measure()});
+$('#clearBtn').onclick=()=>{$('#query').value='';$('#query').focus()};
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();addScript($('#scriptTitle').value.trim(),$('#scriptFormat').value.trim(),$('#scriptLogline').value.trim());$('#scriptTitle').value='';$('#scriptFormat').value='';$('#scriptLogline').value='';toast('script added to field')});
+$('#fileInput').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);for(const file of files){const text=await file.text();const title=file.name.replace(/\.(txt|md|fountain|text)$/i,'');addScript(title,'Uploaded script',text)}e.target.value='';toast(`${files.length} file${files.length===1?'':'s'} added`)});
+$$('.mode').forEach(btn=>{btn.onclick=()=>{$$('.mode').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-selected',b===btn?'true':'false')});mode=btn.dataset.mode;renderExamples();const defaults=examplesByMode[mode]||examplesByMode.buyer;$('#query').value=defaults[0]||''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('active')});
+renderExamples();renderScripts();
+</script>
+</body>
+</html>
